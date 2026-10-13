@@ -1,11 +1,19 @@
 import React from 'react';
 import { useRouter } from 'next/router';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { reset } from '@/config/redux/reducer/AuthReducer'; // adjust import path if needed
 import styles from "./styles.module.css";
 
 export default function NavBarComponent() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const authState = useSelector((state) => state.auth);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    dispatch(reset());
+    router.push("/login");
+  };
 
   return (
     <div className={styles.container}>
@@ -18,11 +26,11 @@ export default function NavBarComponent() {
         </h1>
 
         <div className={styles.navbarOptionContainer}>
-          {/* Show greeting if logged in */}
-          {authState?.profileFetched && (
+          {/* Show user controls if logged in */}
+          {authState?.profileFetched ? (
             <div style={{ display: "flex", gap: "1.2rem", alignItems: "center" }}>
               <p style={{ margin: 0 }}>
-                Hey, {authState.user?.userId?.name || authState.user?.name}
+                Hey, {authState.user?.userId?.name || authState.user?.name || "User"}
               </p>
               <p 
                 style={{ fontWeight: "bold", cursor: "pointer", margin: 0 }}
@@ -30,11 +38,15 @@ export default function NavBarComponent() {
               >
                 Profile
               </p>
+              <p 
+                style={{ fontWeight: "bold", cursor: "pointer", margin: 0, color: "#d9534f" }}
+                onClick={handleLogout}
+              >
+                Logout
+              </p>
             </div>
-          )}
-
-          {/* Show "Be a part" ONLY if NOT logged in */}
-          {!authState?.profileFetched && (
+          ) : (
+            /* Show "Be a part" ONLY if NOT logged in */
             <div 
               onClick={() => router.push("/login")} 
               className={styles.buttonJoin}

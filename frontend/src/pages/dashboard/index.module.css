@@ -1,0 +1,149 @@
+.scrollComponent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.createPostContainer {
+  display: flex;
+  padding-inline: 0.8rem;
+  justify-content: center;
+  gap: 1.3em;
+  position: relative;
+  width: 70%;
+  align-items: center;
+  background: rgb(255, 246, 245);
+  border-radius: 20px;
+}
+
+.uploadButton {
+  position: absolute;
+  right: 0;
+  bottom: -30px;
+  background: rgb(2, 93, 150);
+  color: white;
+  border-radius: 10px;
+  padding-inline: 1.2rem;
+  padding-block: 0.8rem;
+  cursor: pointer;
+}
+
+.userprofile {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.createPostContainer > textarea {
+  width: 100%;
+}
+
+.fab {
+  background: rgb(8, 50, 130);
+  border-radius: 100%;
+  justify-content: center;
+  display: flex;
+  color: white;
+  cursor: pointer;
+}
+
+.fab > svg {
+  width: fit-content;
+  height: 40px;
+}
+
+.textArea {
+  width: 80%;
+  height: 70%;
+  border: 1px solid silver;
+  border-radius: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-inline: 1.5rem;
+  padding-block: 0.8rem;
+  outline: none;
+}
+
+.postsContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 2rem;
+  gap: 1.5rem;
+}
+
+/* Post Card: exactly matches width of createPostContainer (70%) */
+.singleCard {
+  width: 70%;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid rgb(220, 220, 220);
+  padding-bottom: 1.2rem;
+}
+
+.singleCard__profileContainer {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  width: 100%;
+}
+
+.userProfile {
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.singleCard__image {
+  width: 100%;
+  padding-top: 0.8rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.singleCard__image > img {
+  width: auto;
+  max-width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+  border-radius: 10px;
+  display: block;
+}
+.optionsContainer {
+  display: flex;
+  width: 65%; /* Constrains the spread so icons are pulled nearer together */
+  margin: 0 auto; /* Centers the whole button row under the image */
+  justify-content: space-between; /* Evenly distributes Like, Comment, and Share */
+  align-items: center;
+  padding-block: 0.8rem;
+}
+
+.singleoption__optioncontainer {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.singleoption__optioncontainer > svg {
+  height: 20px;
+  width: 20px;
+}
+
+.singleoption__optioncontainer > p {
+  margin: 0;
+  font-size: 0.9rem;
+}

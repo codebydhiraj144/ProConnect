@@ -24,6 +24,7 @@ flex:0.6;
     font-size: 1.4rem;
     gap:1.2rem;
     width: 80%;
+    min-width:100px;
     max-width: 80%;
     margin: 0 auto;
     cursor: pointer;
@@ -36,4 +37,5 @@ flex:0.6;
 
 .sidebaroption>svg{
     height: 1.4rem;
+    min-width: fit-content;
 }

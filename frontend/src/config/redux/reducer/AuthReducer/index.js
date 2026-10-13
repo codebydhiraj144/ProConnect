@@ -1,13 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { loginUser, registerUser, getAboutUser,getAllUsers } from '@/config/redux/action/authAction'
+import { loginUser, registerUser, getAboutUser, getAllUsers } from '@/config/redux/action/authAction'
 
 const initialState = {
+  user: null,
   isTokenThere: false,
   profileFetched: false,
   connections: [],
   connectionRequest: [],
   all_users: [],
-  user: null,
   isLoading: false,
   isError: false,
   isSuccess: false,
@@ -83,7 +83,7 @@ const authSlice = createSlice({
         state.isLoading = false
         state.isError = false
         state.all_profiles_fetched = true
-        state.all_users = action.payload.profiles
+        state.all_users = action.payload?.profiles || action.payload || []
       })
   },
 })

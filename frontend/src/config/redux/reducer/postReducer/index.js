@@ -31,7 +31,7 @@ const postSlice = createSlice({
         state.isLoading = false;
         state.isError = false;
         state.postfetched = true;
-        state.posts = action.payload.posts;
+        state.posts = action.payload.posts.reverse();
       })
       .addCase(getAllposts.rejected, (state, action) => {
         state.isLoading = false;

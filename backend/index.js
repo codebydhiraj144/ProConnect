@@ -6,6 +6,8 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import postRoutes from "./routes/post.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import path from 'path';
+
 dotenv.config();
 
 const app = express();
@@ -14,7 +16,7 @@ app.use(express.json());
 app.use(postRoutes);
 app.use(userRoutes)
 app.use(express.static("uploads"))
-
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 
 const start = async() =>{

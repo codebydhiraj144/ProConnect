@@ -1,25 +1,25 @@
 import { Router } from "express";
 import multer from "multer";
 import { 
-    activecheck, 
-    createPost, 
-    getAllPosts, 
-    deletePost,
-    commentPost,
-    getCommentsByPost,
-    deleteComment,
-    incrementLikes
+  activecheck, 
+  createPost, 
+  getAllPosts, 
+  deletePost,
+  commentPost,
+  getCommentsByPost,
+  deleteComment,
+  incrementLikes
 } from "../controllers/post.controllers.js";
 
 const router = Router();
 
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, "uploads/");
-    },
-    filename: (req, file, cb) => {
-        cb(null, `${Date.now()}-${file.originalname}`);
-    }
+  destination: (req, file, cb) => {
+    cb(null, "uploads/");
+  },
+  filename: (req, file, cb) => {
+    cb(null, `${Date.now()}-${file.originalname}`);
+  }
 });
 
 const upload = multer({ storage });

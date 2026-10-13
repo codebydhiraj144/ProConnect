@@ -1,42 +1,37 @@
 import mongoose from "mongoose";
 
-const PostSchema = mongoose.Schema({
+const PostSchema = new mongoose.Schema(
+  {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User"
+      ref: "User",
     },
     body: {
       type: String,
-      required: true
+      required: true,
     },
-    likes: {
-      type: Number,
-      default:0
-    },
-    createdAt:{
-      type: Date,
-      default: Date.Now
-    },
-    updatedAt: {
-        type: Date,
-      default: Date.Now
-    },
+    likes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
     media: {
       type: String,
-      default: ''
+      default: "",
     },
     active: {
-       type: Boolean,
-       default: true
+      type: Boolean,
+      default: true,
     },
     filetype: {
-        type: String,
-        default: ''
-
+      type: String,
+      default: "",
     },
+  },
+  { timestamps: true } // Automatically manages createdAt and updatedAt
+);
 
-})
-
-const post = mongoose.model("post", PostSchema)
+const post = mongoose.model("post", PostSchema);
 
 export default post;

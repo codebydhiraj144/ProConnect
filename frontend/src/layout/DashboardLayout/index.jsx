@@ -1,18 +1,36 @@
 import React, { useEffect } from 'react'
 import styles from "./index.module.css"
 import { useRouter } from 'next/router'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { getAllUsers, getAboutUser } from '@/config/redux/action/authAction'
+import { BASE_URL } from '@/config'
 
 export default function DashboardLayout({ children }) {
   const router = useRouter()
+  const dispatch = useDispatch()
   const authState = useSelector((state) => state.auth)
 
   useEffect(() => {
     const token = localStorage.getItem('token')
     if (!token) {
       router.push('/login')
+    } else {
+      dispatch(getAllUsers())
+      if (!authState.user) {
+        dispatch(getAboutUser({ token }))
+      }
     }
-  }, [router])
+  }, [router, dispatch, authState.user])
+
+  const profilesList = Array.isArray(authState?.all_users)
+    ? authState.all_users
+    : authState?.all_users?.profiles || []
+
+  // Current logged in user ID
+  const currentLoggedInId = 
+    authState.user?.userId?._id || 
+    authState.user?._id || 
+    authState.user?.userId
 
   return (
     <div className={styles.container}>
@@ -58,14 +76,56 @@ export default function DashboardLayout({ children }) {
           {children}
         </div>
 
-        {/* Right Extra Sidebar */}
+        {/* Right Extra Sidebar: Top Profiles */}
         <div className={styles.homecontainer__extracontainer}>
           <h3>Top Profiles</h3>
-          {authState?.all_profiles_fetched && authState?.all_users?.map((profile) => (
-            <div key={profile._id} className={styles.extracontainer_profile}>
-              <p>{profile?.userId?.name || 'User'}</p>
-            </div>
-          ))}
+          {profilesList.length > 0 ? (
+            profilesList
+              .filter((profile) => {
+                if (!profile || !profile.userId) return false
+                const profileId = profile.userId._id || profile.userId
+                // Hides logged-in user from the recommendations list
+                return String(profileId) !== String(currentLoggedInId)
+              })
+              .map((profile) => {
+                const user = profile.userId
+                const avatar = user?.profilepicture || user?.profilePicture || 'default.jpg'
+
+                return (
+                  <div 
+                    key={profile._id} 
+                    className={styles.extracontainer_profile}
+                    style={{ 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      gap: '10px', 
+                      marginBottom: '12px' 
+                    }}
+                  >
+                    <img 
+                      src={`${BASE_URL}/${avatar}`} 
+                      alt={user?.name || "User"}
+                      style={{ 
+                        width: '38px', 
+                        height: '38px', 
+                        borderRadius: '50%', 
+                        objectFit: 'cover' 
+                      }}
+                    />
+                    <div>
+                      <p style={{ margin: 0, fontWeight: 600, fontSize: '0.92rem', color: '#111' }}>
+                        {user?.name}
+                      </p>
+                      <p style={{ margin: 0, color: '#777', fontSize: '0.78rem' }}>
+                        @{user?.username?.trim()}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })
+          ) : (
+            <p style={{ color: '#888', fontSize: '0.85rem' }}>No profiles found</p>
+          )}
         </div>
       </div>
     </div>
