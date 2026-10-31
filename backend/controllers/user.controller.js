@@ -117,15 +117,18 @@ export const uploadprofilepicture = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    user.profilepicture = req.file.path;
+    // Save ONLY the filename (e.g. "171234567.png"), NOT the disk path
+    user.profilepicture = req.file.filename;
     await user.save();
 
-    return res.json({ message: "Profile picture updated", path: req.file.path });
+    return res.json({ 
+      message: "Profile picture updated", 
+      profilepicture: req.file.filename 
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
 };
-
 export const updateUserProfile = async (req, res) => {
   try {
     const { token, ...newUserData } = req.body;
@@ -215,7 +218,6 @@ export const updateProfileData = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-
 export const getAllUserProfile = async (req, res) => {
   try {
     const profiles = await Profile.find().populate("userId", "name username email profilepicture");
@@ -343,6 +345,22 @@ export const acceptConnectionRequest = async (req, res) => {
     await connection.save();
 
     return res.json({ message: "Connection updated successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+export const getUserProfileAndUserBasedUsername = async (req, res) => {
+  const { username } = req.query;
+  try {
+    const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const userProfile = await Profile.findOne({ userId: user._id })
+      .populate("userId", "name email username profilepicture");
+
+    return res.json({ profile: userProfile });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

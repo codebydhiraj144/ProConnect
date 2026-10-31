@@ -12,7 +12,8 @@ import {
   sendConnectionRequest,
   getMyConnectionRequests,
   whatAreMyConnections,
-  acceptConnectionRequest
+  acceptConnectionRequest,
+  getUserProfileAndUserBasedUsername
 } from "../controllers/user.controller.js";
 
 const router = Router();
@@ -44,5 +45,6 @@ router.route("/user/send_connection_request").post(sendConnectionRequest);
 router.route("/user/getConnectionRequests").get(getMyConnectionRequests);
 router.route("/user/user_connection_request").get(whatAreMyConnections);
 router.route("/user/accept_connection_request").post(acceptConnectionRequest);
+router.route("/user/get_user_profile_and_user_based_username").get(getUserProfileAndUserBasedUsername);
 
 export default router;

@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import postRoutes from "./routes/post.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import path from 'path';
+import profileRoutes from './routes/profile.routes.js';
 
 dotenv.config();
 
@@ -17,7 +18,7 @@ app.use(postRoutes);
 app.use(userRoutes)
 app.use(express.static("uploads"))
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-
+app.use('/profile', profileRoutes);
 
 const start = async() =>{
     const connectDB = await mongoose.connect("mongodb+srv://dhiraj:dhiraj1234@linkedin-clone-db.rnwtdxt.mongodb.net/?appName=LinkedIn-Clone-DB")

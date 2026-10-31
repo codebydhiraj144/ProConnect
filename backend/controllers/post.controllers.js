@@ -38,6 +38,7 @@ export const getAllPosts = async (req, res) => {
   try {
     const posts = await Post.find()
       .populate("userId", "name username email profilepicture")
+      .populate("comments") // 👈 Populates virtual comment count
       .sort({ createdAt: -1 });
 
     return res.json({ posts });
@@ -74,7 +75,6 @@ export const deletePost = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-
 export const commentPost = async (req, res) => {
   const { token, post_id, commentBody } = req.body || {};
 
@@ -96,12 +96,14 @@ export const commentPost = async (req, res) => {
     const comment = new Comment({
       userId: user._id,
       postId: post._id,
-      comment: commentBody,
+      body: commentBody, // 👈 Matches body in CommentSchema
+      comment: commentBody, // 👈 Covers both frontend expectations
     });
 
     await comment.save();
     return res.status(201).json({ message: "Comment created successfully", comment });
   } catch (error) {
+    console.error("Backend commentPost crash:", error);
     return res.status(500).json({ message: error.message });
   }
 };
@@ -162,33 +164,38 @@ export const incrementLikes = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    const post = await Post.findById(post_id);
-    if (!post) {
+    // Check if the user has already liked this post
+    const existingPost = await Post.findOne({ _id: post_id, likes: user._id });
+
+    let updatedPost;
+    let isLiked = false;
+
+    if (existingPost) {
+      // Unlike: atomically remove the user's ID
+      updatedPost = await Post.findByIdAndUpdate(
+        post_id,
+        { $pull: { likes: user._id } },
+        { returnDocument: 'after' }
+      );
+      isLiked = false;
+    } else {
+      // Like: atomically insert the user's ID
+      updatedPost = await Post.findByIdAndUpdate(
+        post_id,
+        { $addToSet: { likes: user._id } },
+        { returnDocument: 'after' }
+      );
+      isLiked = true;
+    }
+
+    if (!updatedPost) {
       return res.status(404).json({ message: "Post not found" });
     }
 
-    // Convert post.likes safely to an array if it was stored as a number or undefined
-    let likesArray = [];
-    if (Array.isArray(post.likes)) {
-      likesArray = post.likes.map((id) => id.toString());
-    }
-
-    const userIdStr = user._id.toString();
-    const isLiked = likesArray.includes(userIdStr);
-
-    if (isLiked) {
-      post.likes = likesArray.filter((id) => id !== userIdStr);
-    } else {
-      likesArray.push(user._id);
-      post.likes = likesArray;
-    }
-
-    await post.save();
-
     return res.status(200).json({
-      message: isLiked ? "Post unliked" : "Post liked",
-      likesCount: post.likes.length,
-      likes: post.likes,
+      message: isLiked ? "Post liked" : "Post unliked",
+      likesCount: updatedPost.likes.length,
+      likes: updatedPost.likes,
     });
   } catch (error) {
     console.error("Backend incrementLikes crash:", error);

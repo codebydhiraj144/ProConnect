@@ -30,6 +30,21 @@ const workSchema = new mongoose.Schema({
     }
 });
 
+const projectSchema = new mongoose.Schema({
+    title: {
+        type: String,
+        default: ""
+    },
+    description: {
+        type: String,
+        default: ""
+    },
+    link: {
+        type: String,
+        default: ""
+    }
+});
+
 const profileSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -50,6 +65,14 @@ const profileSchema = new mongoose.Schema({
     },
     education: {
         type: [educationSchema],
+        default: []
+    },
+    skills: {
+        type: [String],
+        default: []
+    },
+    projects: {
+        type: [projectSchema],
         default: []
     }
 }, { timestamps: true });
