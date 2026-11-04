@@ -1,11 +1,24 @@
+/* Main navbar container */
 .container {
-  padding: 1.2rem;
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .navbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Logo styling */
+.navbar h1 {
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
 .navbarOptionContainer {
@@ -13,13 +26,21 @@
   align-items: center;
 }
 
-.buttonJoin {
-  background-color: #CD8987;
-  border-radius: 10px;
-  padding-block: 0.5rem;
-  padding-inline: 1.2rem;
-  color: white;
-  font-size: 0.8rem;
-  cursor: pointer;
-  font-weight: bold;
+/* --- Mobile Responsive Media Query --- */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0.5rem 1rem;
+    flex-wrap: nowrap; /* Keeps logo and links on the same row */
+  }
+
+  /* Shrink the logo text on mobile so it doesn't push Profile/Logout off-screen */
+  .navbar h1 {
+    font-size: 1.2rem !important; 
+  }
+
+  /* Make spacing tighter for mobile actions */
+  .navbarOptionContainer div {
+    gap: 0.8rem !important;
+    font-size: 0.9rem;
+  }
 }

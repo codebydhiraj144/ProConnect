@@ -12,6 +12,14 @@ const educationSchema = new mongoose.Schema({
     fieldOfStudy: {
         type: String,
         default: ""
+    },
+    year: {
+        type: String,
+        default: ""
+    },
+    percentage: {
+        type: String,
+        default: ""
     }
 });
 
@@ -30,16 +38,37 @@ const workSchema = new mongoose.Schema({
     }
 });
 
+// --- UPDATED PROJECT SCHEMA ---
 const projectSchema = new mongoose.Schema({
     title: {
         type: String,
         default: ""
     },
-    description: {
+    techStack: {
         type: String,
         default: ""
     },
+    description: {
+        type: [String], // Stored as an array of clean bullet points
+        default: []
+    },
     link: {
+        type: String,
+        default: ""
+    }
+});
+// ------------------------------
+
+const certificationSchema = new mongoose.Schema({
+    title: {
+        type: String,
+        default: ""
+    },
+    issuer: {
+        type: String,
+        default: ""
+    },
+    issueDate: {
         type: String,
         default: ""
     }
@@ -59,6 +88,18 @@ const profileSchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    phone: {
+        type: String,
+        default: ""
+    },
+    location: {
+        type: String,
+        default: ""
+    },
+    github: {
+        type: String,
+        default: ""
+    },
     pastWork: {
         type: [workSchema],
         default: []
@@ -73,6 +114,10 @@ const profileSchema = new mongoose.Schema({
     },
     projects: {
         type: [projectSchema],
+        default: []
+    },
+    certifications: {
+        type: [certificationSchema],
         default: []
     }
 }, { timestamps: true });

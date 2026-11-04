@@ -23,6 +23,12 @@ const UserSchema = new mongoose.Schema({
         type:String,
         required:true
     },
+    
+    coverPicture:{
+        type:String,
+        default:""
+    },
+
     profilepicture:{
         type:String,
         default:'default.jpg'
@@ -30,6 +36,7 @@ const UserSchema = new mongoose.Schema({
     createdAt:{
         type:Date,
         default: Date.now
+
     },
     token:{
         type:String,

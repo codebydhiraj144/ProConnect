@@ -76,57 +76,68 @@ export default function DashboardLayout({ children }) {
           {children}
         </div>
 
-        {/* Right Extra Sidebar: Top Profiles */}
-        <div className={styles.homecontainer__extracontainer}>
-          <h3>Top Profiles</h3>
-          {profilesList.length > 0 ? (
-            profilesList
-              .filter((profile) => {
-                if (!profile || !profile.userId) return false
-                const profileId = profile.userId._id || profile.userId
-                // Hides logged-in user from the recommendations list
-                return String(profileId) !== String(currentLoggedInId)
-              })
-              .map((profile) => {
-                const user = profile.userId
-                const avatar = user?.profilepicture || user?.profilePicture || 'default.jpg'
+        {/* Right Extra Sidebar: Top Profiles (Shown ONLY on /dashboard) */}
+        {router.pathname === '/dashboard' && (
+          <div className={styles.homecontainer__extracontainer}>
+            <h3>Top Profiles</h3>
+            {profilesList.length > 0 ? (
+              profilesList
+                .filter((profile) => {
+                  if (!profile || !profile.userId) return false
+                  const profileId = profile.userId._id || profile.userId
+                  // Hides logged-in user from the recommendations list
+                  return String(profileId) !== String(currentLoggedInId)
+                })
+                .map((profile) => {
+                  const user = profile.userId
+                  const avatar = user?.profilepicture || user?.profilePicture || 'default.jpg'
 
-                return (
-                  <div 
-                    key={profile._id} 
-                    className={styles.extracontainer_profile}
-                    style={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      gap: '10px', 
-                      marginBottom: '12px' 
-                    }}
-                  >
-                    <img 
-                      src={`${BASE_URL}/${avatar}`} 
-                      alt={user?.name || "User"}
-                      style={{ 
-                        width: '38px', 
-                        height: '38px', 
-                        borderRadius: '50%', 
-                        objectFit: 'cover' 
+                  return (
+                    <div 
+                      key={profile._id} 
+                      className={styles.extracontainer_profile}
+                      onClick={() => {
+                        if (user?.username) {
+                          router.push(`/view_profile/${user.username.trim()}`)
+                        }
                       }}
-                    />
-                    <div>
-                      <p style={{ margin: 0, fontWeight: 600, fontSize: '0.92rem', color: '#111' }}>
-                        {user?.name}
-                      </p>
-                      <p style={{ margin: 0, color: '#777', fontSize: '0.78rem' }}>
-                        @{user?.username?.trim()}
-                      </p>
+                      style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: '10px', 
+                        marginBottom: '12px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <img 
+                        src={`${BASE_URL}/${avatar}`} 
+                        alt={user?.name || "User"} 
+                        onError={(e) => {
+                          e.target.src = `${BASE_URL}/default.jpg`
+                        }}
+                        style={{ 
+                          width: '38px', 
+                          height: '38px', 
+                          borderRadius: '50%', 
+                          objectFit: 'cover' 
+                        }}
+                      />
+                      <div>
+                        <p style={{ margin: 0, fontWeight: 600, fontSize: '0.92rem', color: '#111' }}>
+                          {user?.name}
+                        </p>
+                        <p style={{ margin: 0, color: '#777', fontSize: '0.78rem' }}>
+                          @{user?.username?.trim()}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                )
-              })
-          ) : (
-            <p style={{ color: '#888', fontSize: '0.85rem' }}>No profiles found</p>
-          )}
-        </div>
+                  )
+                })
+            ) : (
+              <p style={{ color: '#888', fontSize: '0.85rem' }}>No profiles found</p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

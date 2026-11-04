@@ -147,3 +147,134 @@
   margin: 0;
   font-size: 0.9rem;
 }
+.commentsContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.allCommentsContainer {
+  background: #ffffff;
+  width: 90%;
+  max-width: 520px;
+  max-height: 80vh;
+  border-radius: 16px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.commentsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.8rem;
+}
+
+.commentsHeader h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.closeCommentBtn {
+  background: transparent;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #666;
+}
+
+.commentInputRow {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.commentInputField {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 0.9rem;
+}
+
+.commentSubmitBtn {
+  background: #0a66c2;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+
+.singleCommentItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.commentUserAvatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.commentContentBubble {
+  background: #f3f2ef;
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  width: 100%;
+}
+
+.commentUserInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.commentUserName {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.commentUserHandle {
+  color: gray;
+  font-size: 0.75rem;
+}
+
+.commentBodyText {
+  margin: 0.3rem 0 0 0;
+  font-size: 0.85rem;
+  color: #222;
+}
+
+.noCommentsText {
+  color: gray;
+  font-size: 0.85rem;
+  text-align: center;
+  margin: 1rem 0;
+}

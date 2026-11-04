@@ -82,3 +82,43 @@ export const incrementLikes = createAsyncThunk(
     }
   }
 );
+
+export const getAllComments = createAsyncThunk(
+  "post/getAllComments",
+  async (postData, thunkAPI) => {
+    try {
+      const response = await clientServer.get("/get_comments", {
+        params: {
+          post_id: postData.post_id,
+        },
+      });
+      return thunkAPI.fulfillWithValue({
+        comments: response.data,
+        post_id: postData.post_id,
+      });
+    } catch (e) {
+      return thunkAPI.rejectWithValue(
+        e.response?.data?.message || e.message || "Something went wrong"
+      );
+    }
+  }
+);
+
+// ✅ Add this exported thunk:
+export const postComment = createAsyncThunk(
+  "post/postComment",
+  async ({ post_id, commentBody }, thunkAPI) => {
+    try {
+      const response = await clientServer.post("/comment", {
+        token: localStorage.getItem("token"),
+        post_id,
+        commentBody,
+      });
+      return response.data;
+    } catch (e) {
+      return thunkAPI.rejectWithValue(
+        e.response?.data?.message || e.message || "Something went wrong"
+      );
+    }
+  }
+);

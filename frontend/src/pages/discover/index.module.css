@@ -1,0 +1,90 @@
+.discoverContainer {
+  padding: 1.5rem 1rem;
+  max-width: 720px;
+}
+
+.pageTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 1.2rem 0;
+  color: #191919;
+}
+
+.allUserProfile {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.userCard:last-child {
+  border-bottom: none;
+}
+
+.userCard:hover {
+  background-color: #f8fafc;
+}
+
+.userLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.userLeft img {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.userInfo h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0;
+}
+
+.userInfo p {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.connectBtn {
+  background: transparent;
+  color: #0a66c2;
+  border: 1.5px solid #0a66c2;
+  padding: 0.45rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.connectBtn:hover {
+  background: #0a66c2;
+  color: #ffffff;
+}

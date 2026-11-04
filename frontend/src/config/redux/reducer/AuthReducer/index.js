@@ -1,5 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { loginUser, registerUser, getAboutUser, getAllUsers } from '@/config/redux/action/authAction'
+import {
+  loginUser,
+  registerUser,
+  getAboutUser,
+  getAllUsers,
+  getMyConnectionRequests,
+  acceptConnectionRequest,
+} from '@/config/redux/action/authAction'
 
 const initialState = {
   user: null,
@@ -36,6 +43,7 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // Login
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true
         state.isError = false
@@ -54,6 +62,8 @@ const authSlice = createSlice({
         state.isError = true
         state.message = action.payload
       })
+
+      // Register
       .addCase(registerUser.pending, (state) => {
         state.isLoading = true
         state.isError = false
@@ -71,6 +81,8 @@ const authSlice = createSlice({
         state.isError = true
         state.message = action.payload
       })
+
+      // Get User Profile
       .addCase(getAboutUser.fulfilled, (state, action) => {
         state.isLoading = false
         state.isError = false
@@ -79,11 +91,42 @@ const authSlice = createSlice({
         state.connections = action.payload.connections || []
         state.connectionRequest = action.payload.connectionRequest || []
       })
+
+      // Get All Users
       .addCase(getAllUsers.fulfilled, (state, action) => {
         state.isLoading = false
         state.isError = false
         state.all_profiles_fetched = true
         state.all_users = action.payload?.profiles || action.payload || []
+      })
+
+      // Get Incoming Connection Requests
+      .addCase(getMyConnectionRequests.pending, (state) => {
+        state.isLoading = true
+        state.isError = false
+      })
+      .addCase(getMyConnectionRequests.fulfilled, (state, action) => {
+        state.isLoading = false
+        state.isError = false
+        // Filter out already accepted requests
+        state.connectionRequest = (action.payload || []).filter(
+          (req) => !req.status_accepted
+        )
+      })
+      .addCase(getMyConnectionRequests.rejected, (state, action) => {
+        state.isLoading = false
+        state.isError = true
+        state.message = action.payload
+      })
+
+      // Accept / Ignore Connection Request
+      .addCase(acceptConnectionRequest.fulfilled, (state, action) => {
+        state.isLoading = false
+        state.isError = false
+        // Remove the processed request from the pending list
+        state.connectionRequest = state.connectionRequest.filter(
+          (req) => req._id !== action.payload.requestId
+        )
       })
   },
 })

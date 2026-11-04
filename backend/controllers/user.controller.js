@@ -104,7 +104,7 @@ export const login = async (req, res) => {
   }
 };
 
-export const uploadprofilepicture = async (req, res) => {
+export const update_profile_picture = async (req, res) => {
   try {
     const { token } = req.body;
 
@@ -117,7 +117,6 @@ export const uploadprofilepicture = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Save ONLY the filename (e.g. "171234567.png"), NOT the disk path
     user.profilepicture = req.file.filename;
     await user.save();
 
@@ -129,6 +128,35 @@ export const uploadprofilepicture = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+export const uploadprofilepicture = update_profile_picture;
+
+// FIXED: Saves cover picture to User model instead of Profile model
+export const update_cover_picture = async (req, res) => {
+  try {
+    const { token } = req.body;
+
+    if (!req.file) {
+      return res.status(400).json({ message: "No cover file provided" });
+    }
+
+    const user = await User.findOne({ token });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    user.coverPicture = req.file.filename;
+    await user.save();
+
+    return res.json({ 
+      message: "Cover picture updated", 
+      coverPicture: req.file.filename 
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export const updateUserProfile = async (req, res) => {
   try {
     const { token, ...newUserData } = req.body;
@@ -179,17 +207,17 @@ export const getUserAndProfile = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // FIXED: Included coverpicture in the populated fields so it loads correctly on refresh
     let userProfile = await Profile.findOne({ userId: user._id })
-      .populate("userId", "name email username profilepicture");
+      .populate("userId", "name email username profilepicture coverPicture");
 
     if (!userProfile) {
       userProfile = new Profile({ userId: user._id });
       await userProfile.save();
       userProfile = await Profile.findOne({ userId: user._id })
-        .populate("userId", "name email username profilepicture");
+        .populate("userId", "name email username profilepicture coverPicture");
     }
 
-    // Wrapped in { profile: userProfile } as expected by Redux authReducer
     return res.json({ profile: userProfile });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -218,9 +246,10 @@ export const updateProfileData = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const getAllUserProfile = async (req, res) => {
   try {
-    const profiles = await Profile.find().populate("userId", "name username email profilepicture");
+    const profiles = await Profile.find().populate("userId", "name username email profilepicture coverPicture");
     return res.json({ profiles });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -236,7 +265,7 @@ export const downloadProfile = async (req, res) => {
     }
 
     const userProfile = await Profile.findOne({ userId })
-      .populate("userId", "name username email profilepicture");
+      .populate("userId", "name email username profilepicture coverPicture");
 
     if (!userProfile) {
       return res.status(404).json({ message: "Profile not found" });
@@ -296,7 +325,7 @@ export const getMyConnectionRequests = async (req, res) => {
     }
 
     const connections = await ConnectionRequest.find({ userId: user._id })
-      .populate("connectionId", "name email username profilepicture");
+      .populate("connectionId", "name email username profilepicture coverPicture");
 
     return res.json({ connections });
   } catch (error) {
@@ -314,7 +343,7 @@ export const whatAreMyConnections = async (req, res) => {
     }
 
     const connections = await ConnectionRequest.find({ connectionId: user._id })
-      .populate("userId", "name email username profilepicture");
+      .populate("userId", "name email username profilepicture coverPicture");
 
     return res.json({ connections });
   } catch (error) {
@@ -349,18 +378,43 @@ export const acceptConnectionRequest = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
 export const getUserProfileAndUserBasedUsername = async (req, res) => {
-  const { username } = req.query;
   try {
-    const user = await User.findOne({ username });
+    const { username } = req.query;
+
+    if (!username) {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    // 1. Find the base user account case-insensitively and trim spaces
+    const cleanUsername = username.trim();
+    const user = await User.findOne({ 
+      username: { $regex: new RegExp(`^${cleanUsername}$`, "i") } 
+    }).select("-password");
+
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    const userProfile = await Profile.findOne({ userId: user._id })
-      .populate("userId", "name email username profilepicture");
+    // 2. Find their profile, or create an empty fallback structure if none exists yet
+    let profile = await Profile.findOne({ userId: user._id });
 
-    return res.json({ profile: userProfile });
+    if (!profile) {
+      profile = {
+        userId: user,
+        bio: "",
+        pastWork: [],
+        education: [],
+        skills: [],
+        projects: [],
+        certifications: []
+      };
+    } else {
+      profile = await profile.populate("userId", "name username email profilepicture coverPicture");
+    }
+
+    return res.status(200).json({ profile });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

@@ -79,3 +79,37 @@ export const getAllUsers = createAsyncThunk(
     }
   }
 );
+
+export const getMyConnectionRequests = createAsyncThunk(
+  "user/getMyConnectionRequests",
+  async (token, thunkAPI) => {
+    try {
+      const response = await clientServer.get("/user/user_connection_request", {
+        params: { token },
+      });
+      return thunkAPI.fulfillWithValue(response.data.connections);
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || { message: err.message }
+      );
+    }
+  }
+);
+
+export const acceptConnectionRequest = createAsyncThunk(
+  "user/acceptConnectionRequest",
+  async ({ token, requestId, action_type }, thunkAPI) => {
+    try {
+      const response = await clientServer.post("/user/accept_connection_request", {
+        token,
+        requestId,
+        action_type,
+      });
+      return thunkAPI.fulfillWithValue({ requestId, action_type, data: response.data });
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || { message: err.message }
+      );
+    }
+  }
+);

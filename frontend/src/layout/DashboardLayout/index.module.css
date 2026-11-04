@@ -1,41 +1,134 @@
 .homecontainer {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Desktop 3-column distribution */
+.homecontainer > div:nth-child(odd) {
+  flex: 0.2;
+}
+
+.homecontainer > div:nth-child(even) {
+  flex: 0.6;
+  min-width: 0; /* CRITICAL: prevents posts and images from breaking flex layout */
+}
+
+.homecontainer__leftBar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.sidebaroption {
+  display: flex;
+  align-items: center;
+  font-size: 1.4rem;
+  gap: 1.2rem;
+  width: 80%;
+  min-width: 100px;
+  max-width: 80%;
+  margin: 0 auto;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sidebaroption:hover {
+  transform: scale(1.1);
+}
+
+.sidebaroption > svg {
+  height: 1.4rem;
+  min-width: fit-content;
+}
+
+/* ========================================================
+   TABLET & HALF-SCREEN (e.g. when DevTools is open)
+   ======================================================== */
+@media screen and (max-width: 1024px) {
+  /* Hide 3rd column (Top Profiles) */
+  .homecontainer > div:nth-child(3) {
+    display: none;
+  }
+
+  /* Expand left sidebar and middle feed */
+  .homecontainer > div:nth-child(1) {
+    flex: 0.25;
+  }
+
+  .homecontainer > div:nth-child(2) {
+    flex: 0.75;
+  }
+}
+
+/* ========================================================
+   MOBILE (<= 768px)
+   ======================================================== */
+@media screen and (max-width: 768px) {
+  /* Stack the layout vertically so nothing gets cut off */
+  .homecontainer {
     display: flex;
+    flex-direction: column !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Transform Left Navigation into a clean top/bottom horizontal bar showing all icons & text */
+  .homecontainer__leftBar {
+    width: 100% !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    padding: 0.6rem 0 !important;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    order: 1; /* Places the navigation bar at the top */
+    gap: 0 !important;
+  }
+
+  /* Make the sidebar option fit nicely on mobile rows */
+  .sidebaroption {
+    width: auto !important;
+    min-width: unset !important;
+    max-width: unset !important;
+    margin: 0 !important;
+    gap: 0.4rem !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* Re-enable text labels for mobile navigation so Connections / Discover are clear */
+  .sidebaroption > p {
+    display: block !important;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .sidebaroption > svg {
+    height: 1.2rem !important;
+  }
+
+  /* Center feed / Profile content takes full width and sits below or above cleanly */
+  .homecontainer__feedcontainer {
+    width: 100% !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    padding: 0.5rem !important;
+    order: 2;
+  }
+
+  /* Hide the right sidebar (Top Profiles) completely on mobile screens */
+  .homecontainer__extracontainer,
+  .homecontainer > div:nth-child(3) {
+    display: none !important;
+  }
 }
 
-.homecontainer>div:nth-child(odd){
-flex:0.2;
-}
-
-.homecontainer>div:nth-child(even){
-flex:0.6;
-}
-
-
-.homecontainer__leftBar{
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-    align-items: start;
-}
-
-.sidebaroption{
-    display: flex;
-    align-items: center;
-    font-size: 1.4rem;
-    gap:1.2rem;
-    width: 80%;
-    min-width:100px;
-    max-width: 80%;
-    margin: 0 auto;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.sidebaroption:hover{
-    transform: scale(1.1);
-}
-
-.sidebaroption>svg{
-    height: 1.4rem;
-    min-width: fit-content;
+/* Header container styling */
+.headerContainer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  width: 100%;
 }

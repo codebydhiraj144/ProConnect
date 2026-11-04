@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { getAllposts } from '../../action/postAction'; // adjust path to match your folder structure
+import { getAllComments, getAllposts } from '../../action/postAction';
 
 const initialState = {
   posts: [],
@@ -9,7 +9,7 @@ const initialState = {
   comments: [],
   isLoading: false,
   message: '',
-  postId: "",
+  postId: '',
 };
 
 const postSlice = createSlice({
@@ -18,7 +18,8 @@ const postSlice = createSlice({
   reducers: {
     reset: () => initialState,
     resetpostId: (state) => {
-      state.postId = "";
+      state.postId = '';
+      state.comments = [];
     },
   },
   extraReducers: (builder) => {
@@ -37,6 +38,10 @@ const postSlice = createSlice({
         state.isLoading = false;
         state.isError = true;
         state.message = action.payload;
+      })
+      .addCase(getAllComments.fulfilled, (state, action) => {
+        state.postId = action.payload.post_id;
+        state.comments = action.payload.comments?.comments || action.payload.comments || [];
       });
   },
 });

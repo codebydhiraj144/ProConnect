@@ -4,6 +4,8 @@ import {
   register, 
   login, 
   uploadprofilepicture, 
+  update_profile_picture,
+  update_cover_picture, 
   updateUserProfile, 
   getUserAndProfile, 
   updateProfileData, 
@@ -32,7 +34,7 @@ const upload = multer({ storage });
 router.route("/register").post(register);
 router.route("/login").post(login);
 router.route("/user_update").post(updateUserProfile);
-router.route("/update_profile_picture").post(upload.single("profile_picture"), uploadprofilepicture);
+router.route("/update_profile_picture").post(upload.single("profile_picture"), update_profile_picture);
 
 // Support both endpoint variations
 router.route("/get_user_and_profile").get(getUserAndProfile);
@@ -46,5 +48,6 @@ router.route("/user/getConnectionRequests").get(getMyConnectionRequests);
 router.route("/user/user_connection_request").get(whatAreMyConnections);
 router.route("/user/accept_connection_request").post(acceptConnectionRequest);
 router.route("/user/get_user_profile_and_user_based_username").get(getUserProfileAndUserBasedUsername);
+router.route("/update_cover_picture").post(upload.single("cover_picture"), update_cover_picture);
 
 export default router;
