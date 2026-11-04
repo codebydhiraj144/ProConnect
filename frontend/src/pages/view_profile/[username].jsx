@@ -74,7 +74,6 @@ export default function ViewProfile() {
   const bioText = userProfile?.bio || userProfile?.currentPost || user?.bio || '';
 
   // Robust targetUserId extraction handling objects, nested fields, strings, and own ID fallback
- // Comprehensive targetUserId extraction across all possible profile data structures
   const targetUserId = 
     userProfile?.userId?._id || 
     userProfile?.userId?.id || 
@@ -85,8 +84,8 @@ export default function ViewProfile() {
     user?.id ||
     userProfile?.user?._id ||
     userProfile?.user?.id;
+
   // 2. Check connection status accurately (Connect vs Pending vs Connected)
- // 2. Check connection status accurately (Connect vs Pending vs Connected)
   useEffect(() => {
     const checkExistingConnection = async () => {
       const token = localStorage.getItem('token');
@@ -134,8 +133,8 @@ export default function ViewProfile() {
 
     checkExistingConnection();
   }, [targetUserId]);
- // 3. Handle sending connection requests cleanly
- // 3. Handle sending connection requests cleanly
+
+  // 3. Handle sending connection requests cleanly
   const handleSendConnection = async () => {
     const token = localStorage.getItem('token');
     if (!token || !targetUserId || isSending) return;
@@ -166,42 +165,16 @@ export default function ViewProfile() {
   };
 
   // Updated ATS Resume Download Handler
-  const handleDownloadResume = async () => {
-    if (!targetUserId) {
-      alert("Target user ID not loaded yet");
+  const handleDownloadResume = () => {
+    const profileUsername = username || user?.username;
+
+    if (!profileUsername) {
+      alert("Username not found");
       return;
     }
 
-    try {
-      const response = await clientServer.get('/profile/download-resume', {
-        params: { id: targetUserId }, 
-        responseType: 'blob', 
-      });
-
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob);
-      link.download = 'ATS_Resume.pdf';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error("Download error:", err);
-      alert(err.response?.data?.message || 'Failed to download ATS resume');
-    }
+    router.push(`/resume-preview/${profileUsername}`);
   };
-
-  // Single unified and safe userPosts filter
-  const userPosts = (postsState.posts || []).filter((p) => {
-    const postAuthorId = 
-      p.userId?._id || 
-      p.userId?.id || 
-      (typeof p.userId === 'string' ? p.userId : null) || 
-      p.user?._id || 
-      p.user;
-
-    return targetUserId && postAuthorId && String(postAuthorId).trim() === String(targetUserId).trim();
-  });
 
   // Post Actions
   const handleDeletePost = async (postId) => {
@@ -216,6 +189,13 @@ export default function ViewProfile() {
     dispatch(getAllComments({ post_id: postsState.postId }));
     dispatch(getAllposts());
   };
+
+  // Robust User Posts Filter for View Profile Page
+  const profileUserId = userProfile?.userId?._id || userProfile?.userId || userProfile?._id || user?._id;
+  const userPosts = (postsState.posts || []).filter((p) => {
+    const postAuthorId = p.userId?._id || p.userId?.id || (typeof p.userId === 'string' ? p.userId : null) || p.user?._id || p.user;
+    return profileUserId && postAuthorId && String(postAuthorId).trim() === String(profileUserId).trim();
+  });
 
   const isDisabled =
     connectStatus === 'Pending' ||
@@ -304,7 +284,7 @@ export default function ViewProfile() {
                   </div>
                 </div>
 
-                {/* About Section (Single unified block) */}
+                {/* About Section */}
                 <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
                   <h3 style={{ margin: '0 0 10px 0', fontSize: '1.2rem', color: '#1f2937' }}>About</h3>
                   <p style={{ margin: 0, color: '#4b5563', lineHeight: '1.6', fontSize: '0.95rem' }}>{bioText || 'No bio provided yet.'}</p>
@@ -357,7 +337,7 @@ export default function ViewProfile() {
                   </div>
                 )}
 
-            {/* Projects Section */}
+                {/* Projects Section */}
                 {userProfile?.projects && userProfile.projects.length > 0 && (
                   <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
                     <h3 style={{ margin: '0 0 12px 0', fontSize: '1.2rem', color: '#1f2937' }}>Projects</h3>
@@ -373,7 +353,7 @@ export default function ViewProfile() {
                         descList = rawDesc.split(/(?:\r?\n)+|\.\s+/);
                       }
 
-                      descList = descList.map(s => s.trim()).filter(Boolean);
+                      descList = descList.map(s => (s != null ? String(s).trim() : '')).filter(Boolean);
 
                       return (
                         <div key={idx} className={styles.singleCard} style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '16px', marginBottom: '16px', background: '#fff' }}>
@@ -388,7 +368,7 @@ export default function ViewProfile() {
                           {descList.length > 0 ? (
                             <ul style={{ margin: '6px 0 10px 20px', padding: 0, fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
                               {descList.map((point, pIdx) => {
-                                const cleaned = point.replace(/\.$/, '');
+                                const cleaned = String(point).replace(/\.$/, '');
                                 return (
                                   <li key={pIdx} style={{ marginBottom: '4px' }}>
                                     {cleaned}.
@@ -417,6 +397,7 @@ export default function ViewProfile() {
                     })}
                   </div>
                 )}
+
                 {/* Skills Section */}
                 {userProfile?.skills && userProfile.skills.length > 0 && (
                   <div className={styles.section}>

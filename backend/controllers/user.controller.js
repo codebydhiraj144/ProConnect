@@ -3,7 +3,7 @@ import User from "../models/user.model.js";
 import ConnectionRequest from "../models/connections.model.js";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import PDFDocument from "pdfkit";
+
 import fs from "fs";
 
 const convertUserDataToPDF = async (userData) => {

@@ -212,32 +212,17 @@ export default function ProfilePage() {
     }
   };
 
-  // PDFKit ATS-Friendly Export
-  const handleDownloadResume = async () => {
-    if (!currentLoggedInId) {
-      alert("User ID not found");
+ // Navigate to frontend print preview page
+  const handleDownloadResume = () => {
+    const profileIdentifier = user.username || currentLoggedInId;
+
+    if (!profileIdentifier) {
+      alert("Profile identifier not found");
       return;
     }
 
-    try {
-      const response = await clientServer.get('/profile/download-resume', {
-        params: { id: currentLoggedInId },
-        responseType: 'blob',
-      });
-
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob);
-      link.download = 'ATS_Resume.pdf';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error("Download error:", err);
-      alert('Failed to download ATS resume');
-    }
+    router.push(`/resume-preview/${profileIdentifier}`);
   };
-
   // Save Edit Intro
   const handleSaveIntro = async (e) => {
     e.preventDefault();
