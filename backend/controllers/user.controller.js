@@ -1,10 +1,11 @@
 import Profile from "../models/profile.model.js";
 import User from "../models/user.model.js";
 import ConnectionRequest from "../models/connections.model.js";
+import { createNotification } from "../utils/createNotification.js";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-
 import fs from "fs";
+import PDFDocument from "pdfkit";
 
 const convertUserDataToPDF = async (userData) => {
   const doc = new PDFDocument();
@@ -43,7 +44,7 @@ const convertUserDataToPDF = async (userData) => {
 
 export const register = async (req, res) => {
   try {
-    const { name, email, password, username } = req.body;
+    const { name, email, password, username, role, companyName } = req.body;
 
     if (!name || !email || !password || !username) {
       return res.status(400).json({ message: "All fields are required" });
@@ -54,6 +55,12 @@ export const register = async (req, res) => {
       return res.status(400).json({ message: "User already exists with this email or username" });
     }
 
+    const normalizedRole = role === "recruiter" ? "recruiter" : "student";
+
+    if (normalizedRole === "recruiter" && !companyName?.trim()) {
+      return res.status(400).json({ message: "Company name is required for recruiters" });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
@@ -61,6 +68,8 @@ export const register = async (req, res) => {
       email,
       password: hashedPassword,
       username,
+      role: normalizedRole,
+      companyName: normalizedRole === "recruiter" ? companyName.trim() : "",
     });
 
     await newUser.save();
@@ -71,7 +80,18 @@ export const register = async (req, res) => {
 
     await profile.save();
 
-    return res.status(201).json({ message: "User Created" });
+    return res.status(201).json({
+      message: "User Created",
+      role: newUser.role,
+      user: {
+        _id: newUser._id,
+        name: newUser.name,
+        username: newUser.username,
+        email: newUser.email,
+        role: newUser.role,
+        companyName: newUser.companyName,
+      },
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -95,10 +115,23 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
+    const role = user.role || "student";
     const token = crypto.randomBytes(32).toString("hex");
-    await User.updateOne({ _id: user._id }, { $set: { token } });
+    await User.updateOne({ _id: user._id }, { $set: { token, role } });
 
-    return res.json({ token });
+    return res.json({
+      token,
+      role,
+      user: {
+        _id: user._id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        role,
+        companyName: user.companyName || "",
+        profilepicture: user.profilepicture || "default.jpg",
+      },
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -120,9 +153,9 @@ export const update_profile_picture = async (req, res) => {
     user.profilepicture = req.file.filename;
     await user.save();
 
-    return res.json({ 
-      message: "Profile picture updated", 
-      profilepicture: req.file.filename 
+    return res.json({
+      message: "Profile picture updated",
+      profilepicture: req.file.filename,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -131,7 +164,6 @@ export const update_profile_picture = async (req, res) => {
 
 export const uploadprofilepicture = update_profile_picture;
 
-// FIXED: Saves cover picture to User model instead of Profile model
 export const update_cover_picture = async (req, res) => {
   try {
     const { token } = req.body;
@@ -148,9 +180,9 @@ export const update_cover_picture = async (req, res) => {
     user.coverPicture = req.file.filename;
     await user.save();
 
-    return res.json({ 
-      message: "Cover picture updated", 
-      coverPicture: req.file.filename 
+    return res.json({
+      message: "Cover picture updated",
+      coverPicture: req.file.filename,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -207,15 +239,14 @@ export const getUserAndProfile = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // FIXED: Included coverpicture in the populated fields so it loads correctly on refresh
     let userProfile = await Profile.findOne({ userId: user._id })
-      .populate("userId", "name email username profilepicture coverPicture");
+      .populate("userId", "name email username profilepicture coverPicture role companyName");
 
     if (!userProfile) {
       userProfile = new Profile({ userId: user._id });
       await userProfile.save();
       userProfile = await Profile.findOne({ userId: user._id })
-        .populate("userId", "name email username profilepicture coverPicture");
+        .populate("userId", "name email username profilepicture coverPicture role companyName");
     }
 
     return res.json({ profile: userProfile });
@@ -249,7 +280,8 @@ export const updateProfileData = async (req, res) => {
 
 export const getAllUserProfile = async (req, res) => {
   try {
-    const profiles = await Profile.find().populate("userId", "name username email profilepicture coverPicture");
+    const profiles = await Profile.find()
+      .populate("userId", "name username email profilepicture coverPicture role companyName");
     return res.json({ profiles });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -309,6 +341,15 @@ export const sendConnectionRequest = async (req, res) => {
 
     await request.save();
 
+    await createNotification({
+      recipientId: connectionUser._id,
+      senderId: user._id,
+      type: "CONNECTION_REQUEST",
+      title: "New Connection Request",
+      message: `${user.name} sent you a connection request.`,
+      link: "/my_connections",
+    });
+
     return res.json({ message: "Request sent" });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -325,7 +366,7 @@ export const getMyConnectionRequests = async (req, res) => {
     }
 
     const connections = await ConnectionRequest.find({ userId: user._id })
-      .populate("connectionId", "name email username profilepicture coverPicture");
+      .populate("connectionId", "name email username profilepicture coverPicture role companyName");
 
     return res.json({ connections });
   } catch (error) {
@@ -343,7 +384,7 @@ export const whatAreMyConnections = async (req, res) => {
     }
 
     const connections = await ConnectionRequest.find({ connectionId: user._id })
-      .populate("userId", "name email username profilepicture coverPicture");
+      .populate("userId", "name email username profilepicture coverPicture role companyName");
 
     return res.json({ connections });
   } catch (error) {
@@ -367,13 +408,64 @@ export const acceptConnectionRequest = async (req, res) => {
 
     if (action_type === "accept") {
       connection.status_accepted = true;
+      await connection.save();
+
+      // Add mutual connections to the Profile schemas
+      await Profile.findOneAndUpdate(
+        { userId: connection.userId },
+        { $addToSet: { connections: connection.connectionId } },
+        { upsert: true }
+      );
+      await Profile.findOneAndUpdate(
+        { userId: connection.connectionId },
+        { $addToSet: { connections: connection.userId } },
+        { upsert: true }
+      );
+
+      await createNotification({
+        recipientId: connection.userId,
+        senderId: user._id,
+        type: "CONNECTION_ACCEPTED",
+        title: "Connection Accepted",
+        message: `${user.name} accepted your connection request.`,
+        link: "/my_connections",
+      });
     } else {
       connection.status_accepted = false;
+      await connection.save();
     }
 
-    await connection.save();
-
     return res.json({ message: "Connection updated successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const getSuggestedConnections = async (req, res) => {
+  try {
+    const token = req.query.token || req.body.token || req.headers.authorization?.split(" ")[1];
+
+    if (!token) {
+      return res.status(400).json({ message: "Token is required" });
+    }
+
+    const user = await User.findOne({ token });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Get current user's profile to find existing connections
+    const currentUserProfile = await Profile.findOne({ userId: user._id });
+    const existingConnections = currentUserProfile?.connections || [];
+
+    // Find profiles excluding current user and already connected users ($nin)
+    const suggestions = await Profile.find({
+      userId: { $nin: [...existingConnections, user._id] },
+    })
+      .populate("userId", "name username email profilepicture coverPicture role companyName")
+      .limit(5);
+
+    return res.status(200).json({ suggestions });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -387,17 +479,15 @@ export const getUserProfileAndUserBasedUsername = async (req, res) => {
       return res.status(400).json({ message: "Username is required" });
     }
 
-    // 1. Find the base user account case-insensitively and trim spaces
     const cleanUsername = username.trim();
-    const user = await User.findOne({ 
-      username: { $regex: new RegExp(`^${cleanUsername}$`, "i") } 
+    const user = await User.findOne({
+      username: { $regex: new RegExp(`^${cleanUsername}$`, "i") },
     }).select("-password");
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // 2. Find their profile, or create an empty fallback structure if none exists yet
     let profile = await Profile.findOne({ userId: user._id });
 
     if (!profile) {
@@ -408,10 +498,11 @@ export const getUserProfileAndUserBasedUsername = async (req, res) => {
         education: [],
         skills: [],
         projects: [],
-        certifications: []
+        certifications: [],
+        connections: [],
       };
     } else {
-      profile = await profile.populate("userId", "name username email profilepicture coverPicture");
+      profile = await profile.populate("userId", "name username email profilepicture coverPicture role companyName");
     }
 
     return res.status(200).json({ profile });

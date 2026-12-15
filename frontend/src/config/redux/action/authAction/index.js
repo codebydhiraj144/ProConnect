@@ -15,8 +15,18 @@ export const loginUser = createAsyncThunk(
       });
 
       if (response.data.token) {
+        const role = response.data.role || response.data.user?.role || "student";
+        const userObj = response.data.user || { email: user.email, role };
+
         localStorage.setItem("token", response.data.token);
-        return response.data.token;
+        localStorage.setItem("role", role);
+        localStorage.setItem("user", JSON.stringify(userObj));
+
+        return {
+          token: response.data.token,
+          role,
+          user: userObj,
+        };
       } else {
         return thunkAPI.rejectWithValue({ message: "token not provided" });
       }
@@ -32,11 +42,15 @@ export const registerUser = createAsyncThunk(
   "user/register",
   async (user, thunkAPI) => {
     try {
+      const normalizedRole = user.role === "recruiter" ? "recruiter" : "student";
+
       const response = await clientServer.post("/register", {
         name: user.name,
         email: user.email,
         password: user.password,
         username: user.username,
+        role: normalizedRole,
+        companyName: normalizedRole === "recruiter" ? (user.companyName || "").trim() : "",
       });
 
       return response.data;

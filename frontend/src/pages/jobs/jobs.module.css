@@ -1,0 +1,630 @@
+.container {
+  max-width: 1040px;
+  width: 100%;
+  margin: 2rem auto;
+  padding: 0 1.5rem 3rem;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.5rem 1.75rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0a66c2;
+  background: #e8f2fc;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 0.4rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.94rem;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.countPill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #0a66c2;
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 1px solid #dbeafe;
+  flex-shrink: 0;
+}
+
+.filterBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  border-color: #0a66c2;
+  box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.12);
+}
+
+.filterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filterBtn {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filterBtn:hover {
+  border-color: #0a66c2;
+  color: #0a66c2;
+}
+
+.filterBtnActive {
+  background: #0a66c2;
+  border-color: #0a66c2;
+  color: #ffffff;
+}
+
+.jobList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 1.25rem;
+}
+
+.jobCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.jobCard:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.jobLeft {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.companyBadge {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #0a66c2;
+  font-weight: 700;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jobBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.jobTitle {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0a66c2;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.companyLine {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.metaPill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  background: #f1f5f9;
+}
+
+.payText {
+  margin-top: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.skillsBlock {
+  margin-top: 0.65rem;
+}
+
+.skillsLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+}
+
+.skillsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.skillChip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0a66c2;
+  background: #e8f2fc;
+}
+
+.description {
+  margin: 0.7rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.actionCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.applyBtn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #0a66c2;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.applyBtn:hover {
+  background: #004182;
+}
+
+.appliedBtn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: default;
+}
+
+.saveBtn {
+  padding: 0.42rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #0a66c2;
+  color: #0a66c2;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.statusPill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applicationsSection {
+  margin-top: 1.5rem;
+  padding: 1.1rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.applicationsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.applicationsTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.appFilterRow {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.appFilterBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.appFilterBtnActive {
+  border-color: #0a66c2;
+  background: #0a66c2;
+  color: #ffffff;
+}
+
+.emptyAppsText {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+.applicationsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.applicationItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.applicationRole {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.applicationCompany {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.applicationBadges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.emptyCard {
+  margin-top: 1.25rem;
+  padding: 2rem;
+  text-align: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #64748b;
+  box-sizing: border-box;
+}
+
+/* Apply Modal */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+  box-sizing: border-box;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.modalSubtitle {
+  margin: 0.25rem 0 1rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.formField {
+  margin-bottom: 0.9rem;
+}
+
+.label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.4rem;
+}
+
+.fileInput {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.45rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #0f172a;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.successText {
+  margin: 0.65rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.cancelBtn {
+  padding: 9px 15px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ========================================================
+   MOBILE RESPONSIVE OVERRIDES (<= 768px)
+   ======================================================== */
+@media screen and (max-width: 768px) {
+  .container {
+    margin: 1rem auto;
+    padding: 0 0.85rem 2.5rem;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .header {
+    padding: 1.1rem 1rem;
+    border-radius: 12px;
+    align-items: flex-start;
+  }
+
+  .title {
+    font-size: 1.32rem;
+  }
+
+  .subtitle {
+    font-size: 0.86rem;
+  }
+
+  .countPill {
+    padding: 5px 11px;
+    font-size: 0.8rem;
+  }
+
+  .filterBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .searchInput {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.88rem;
+    padding: 9px 12px;
+  }
+
+  .filterGroup {
+    gap: 0.4rem;
+    width: 100%;
+  }
+
+  .filterBtn {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+  }
+
+  .jobCard {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 1rem;
+    border-radius: 12px;
+  }
+
+  .jobCard:hover {
+    transform: none;
+  }
+
+  .jobLeft {
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .companyBadge {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .jobTitle {
+    font-size: 1.02rem;
+  }
+
+  .companyLine,
+  .description {
+    font-size: 0.85rem;
+  }
+
+  .metaPill,
+  .skillChip {
+    font-size: 0.72rem;
+  }
+
+  .actionCol {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .applyBtn,
+  .appliedBtn {
+    padding: 7px 13px;
+    font-size: 0.8rem;
+  }
+
+  .saveBtn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .statusPill {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+  }
+
+  .applicationsSection {
+    padding: 0.95rem;
+  }
+
+  .modalCard {
+    padding: 1.15rem;
+    border-radius: 12px;
+  }
+}

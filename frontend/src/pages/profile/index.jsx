@@ -20,7 +20,7 @@ export default function ProfilePage() {
   const dispatch = useDispatch();
   const fileInputRef = useRef(null);
   const bannerInputRef = useRef(null);
-  const resumeInputRef = useRef(null);
+ 
 
   const authState = useSelector((state) => state.auth);
   const postsState = useSelector((state) => state.post);
@@ -28,6 +28,8 @@ export default function ProfilePage() {
   // Profile data states
   const [name, setName] = useState('');
   const [headline, setHeadline] = useState('');
+  const [aboutBio, setAboutBio] = useState('');
+  const [isExpanded, setIsExpanded] = useState(false);
   const [phone, setPhone] = useState('');
   const [location, setLocation] = useState('');
   const [github, setGithub] = useState('');
@@ -55,7 +57,7 @@ export default function ProfilePage() {
 
   const [isAddProjectOpen, setIsAddProjectOpen] = useState(false);
   const [projectForm, setProjectForm] = useState({ title: '', techStack: '', description: '', link: '' });
-
+const [expandedProjects, setExpandedProjects] = useState({});
   const [isAddSkillOpen, setIsAddSkillOpen] = useState(false);
   const [skillInput, setSkillInput] = useState('');
 
@@ -113,7 +115,7 @@ export default function ProfilePage() {
       profile.coverPicture ||
       profile.coverpicture;
 
-    if (!raw || raw === 'default.jpg' || raw.includes('default.jpg')) {
+    if (!raw || raw === 'default.jpg') {
       return 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80';
     }
 
@@ -121,20 +123,20 @@ export default function ProfilePage() {
       return raw;
     }
 
-    const cleanFilename = raw
+    const cleanFilename = String(raw)
       .replace(/\\/g, '/')
       .replace(/^uploads\//i, '')
       .replace(/^\/+/, '');
 
     return `${BASE_URL}/${cleanFilename}`;
   };
-
   // Safe sync profile data to state
   useEffect(() => {
-    if (profile && (user._id || profile._id)) {
-      setName(user.name || profile.name || '');
-      setHeadline(profile.bio || profile.currentPost || user.bio || '');
-      setPhone(profile.phone || '');
+  if (profile && (user._id || profile._id)) {
+   setName(user.name || profile.name || '');
+    setHeadline(profile.currentPost || user.currentPost || ''); // <--- Top headline only
+    setAboutBio(profile.bio || user.bio || '');
+    setPhone(profile.phone || '');
       setLocation(profile.location || '');
       setGithub(profile.github || '');
       setPastWork(profile.pastWork || []);
@@ -170,11 +172,12 @@ export default function ProfilePage() {
 
   // Cover Banner Upload
   const handleBannerChange = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     const token = localStorage.getItem('token');
     if (!file || !token) return;
 
-    setLocalBannerPreview(URL.createObjectURL(file));
+    const previewUrl = URL.createObjectURL(file);
+    setLocalBannerPreview(previewUrl);
 
     const data = new FormData();
     data.append('token', token);
@@ -184,33 +187,17 @@ export default function ProfilePage() {
       await clientServer.post('/update_cover_picture', data, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      dispatch(getAboutUser({ token }));
+      await dispatch(getAboutUser({ token }));
+      setLocalBannerPreview(null);
     } catch (err) {
       setLocalBannerPreview(null);
       alert(err.response?.data?.message || 'Failed to update cover picture');
+    } finally {
+      e.target.value = '';
     }
   };
 
-  // Resume Upload
-  const handleResumeUpload = async (e) => {
-    const file = e.target.files[0];
-    const token = localStorage.getItem('token');
-    if (!file || !token) return;
-
-    const data = new FormData();
-    data.append('token', token);
-    data.append('resume', file);
-
-    try {
-      await clientServer.post('/user/upload_resume', data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      alert('Resume uploaded successfully!');
-      dispatch(getAboutUser({ token }));
-    } catch (err) {
-      alert(err.response?.data?.message || 'Failed to upload resume');
-    }
-  };
+  
 
  // Navigate to frontend print preview page
   const handleDownloadResume = () => {
@@ -239,8 +226,8 @@ export default function ProfilePage() {
 
       await clientServer.post('/update_profile_data', {
         token,
-        bio: editFormData.headline,
-        currentPost: editFormData.headline,
+        currentPost: editFormData.headline, // Saves to Headline field under name
+        bio: aboutBio,                       // Leaves your separate About section untouched!
         phone: editFormData.phone,
         location: editFormData.location,
         github: editFormData.github,
@@ -262,8 +249,7 @@ export default function ProfilePage() {
       alert(err.response?.data?.message || 'Error updating profile');
     }
   };
-
-  // About Handler
+ // About Handler (Updates ONLY bio)
   const handleAddAbout = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem('token');
@@ -272,8 +258,8 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: aboutFormText,
-        currentPost: aboutFormText,
+        bio: aboutFormText,         // Saves ONLY to the About bio field
+        currentPost: headline,      // Keeps headline safe and untouched
         phone,
         location,
         github,
@@ -283,7 +269,7 @@ export default function ProfilePage() {
         projects,
         certifications,
       });
-      setHeadline(aboutFormText);
+      setAboutBio(aboutFormText);
       setIsAddAboutOpen(false);
       dispatch(getAboutUser({ token }));
     } catch (err) {
@@ -301,8 +287,8 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
-        currentPost: headline,
+        bio: aboutBio,             // Preserves separate aboutBio
+        currentPost: headline,     // Preserves separate headline
         phone,
         location,
         github,
@@ -328,7 +314,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -356,7 +342,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -383,7 +369,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -411,7 +397,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -438,7 +424,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -466,7 +452,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -493,7 +479,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -521,7 +507,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -548,7 +534,7 @@ export default function ProfilePage() {
     try {
       await clientServer.post('/update_profile_data', {
         token,
-        bio: headline,
+        bio: aboutBio,
         currentPost: headline,
         phone,
         location,
@@ -647,150 +633,216 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Profile Header Details */}
-          <div className={styles.profileHeader}>
-            <div className={styles.mainDetails}>
-              <div className={styles.nameRow}>
-                <h2 className={styles.name}>{name || user.name || 'User'}</h2>
-                <span className={styles.username}>@{user.username || 'username'}</span>
-              </div>
-              <div className={styles.networkStats}>
-                {authState.connections?.length || 0} Connections
-              </div>
-            </div>
+         {/* Profile Header Details */}
+ <div className={styles.profileHeader}>
+   <div className={styles.mainDetails}>
+     <div className={styles.nameRow}>
+       <h2 className={styles.name}>{name || user.name || 'User'}</h2>
+       {/* Removed the username handle span here to mirror LinkedIn style */}
+     </div>
+     
+     {/* Headline Display Block */}
+     {headline && (
+       <p style={{ fontSize: '0.95rem', color: '#4b5563', margin: '4px 0 6px 0', fontWeight: '500' }}>
+         {headline}
+       </p>
+     )}
 
-            <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.editPencilBtn}
-                onClick={() => {
-                  setEditFormData({ 
-                    name: name || user.name || '', 
-                    headline: headline || '', 
-                    phone: phone || '', 
-                    location: location || '', 
-                    github: github || '' 
-                  });
-                  setIsEditIntroOpen(true);
-                }}
-                title="Edit Intro"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                </svg>
-              </button>
+     <div className={styles.networkStats}>
+       {authState.connections?.length || 0} Connections
+     </div>
+   </div>
 
-              <input
-                type="file"
-                ref={resumeInputRef}
-                style={{ display: 'none' }}
-                accept=".pdf,.doc,.docx"
-                onChange={handleResumeUpload}
-              />
-              <button type="button" className={styles.resumeBtn} onClick={() => resumeInputRef.current?.click()}>
-                Upload Resume
-              </button>
-              <button type="button" className={styles.resumeBtn} onClick={handleDownloadResume}>
-                Download ATS Resume
-              </button>
-            </div>
+   <div className={styles.headerActions}>
+     <button
+       type="button"
+       className={styles.editPencilBtn}
+       onClick={() => {
+         setEditFormData({ 
+           name: name || user.name || '', 
+           headline: headline || '', 
+           phone: phone || '', 
+           location: location || '', 
+           github: github || '' 
+         });
+         setIsEditIntroOpen(true);
+       }}
+       title="Edit Intro"
+     >
+       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+         <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+       </svg>
+     </button>
+    
+     <button type="button" className={styles.resumeBtn} onClick={handleDownloadResume}>
+       Download Resume
+     </button>
+   </div>
+ </div>
+{/* --- ABOUT SECTION (LinkedIn Style with See More) --- */}
+<div className={styles.sectionBlock}>
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <h3>About</h3>
+    {aboutBio && (
+      <button 
+        type="button" 
+        onClick={() => { setAboutFormText(aboutBio); setIsAddAboutOpen(true); }}
+        style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '0.9rem', color: '#0a66c2', fontWeight: '500' }}
+      >
+        ✏️ Edit Bio
+      </button>
+    )}
+  </div>
+
+  <div className={styles.cardRow}>
+    {aboutBio && (() => {
+      const isLongText = aboutBio.length > 220;
+      const displayedText = isExpanded || !isLongText ? aboutBio : aboutBio.slice(0, 220) + '...';
+
+      return (
+        <div className={styles.itemCard} style={{ position: 'relative' }}>
+          <button
+            type="button"
+            className={styles.deleteBtn}
+            onClick={async () => {
+              const token = localStorage.getItem('token');
+              if (!token) return;
+              try {
+                await clientServer.post('/update_profile_data', {
+                  token, currentPost: headline, bio: '', phone, location, github, pastWork, education, skills, projects, certifications,
+                });
+                setAboutBio('');
+                dispatch(getAboutUser({ token }));
+              } catch (err) {
+                alert('Error clearing bio');
+              }
+            }}
+            title="Remove Bio"
+          >
+            ×
+          </button>
+          
+          <div className={styles.cardSubtitle} style={{ marginTop: '0.4rem', whiteSpace: 'pre-line', lineHeight: '1.5', color: '#374151' }}>
+            {displayedText}
           </div>
 
-          {/* --- ABOUT SECTION --- */}
-          <div className={styles.sectionBlock}>
-            <h3>About</h3>
-            <div className={styles.cardRow}>
-              {headline && (
-                <div className={styles.itemCard} style={{ position: 'relative' }}>
-                  <button
-                    type="button"
-                    className={styles.deleteBtn}
-                    onClick={async () => {
-                      const token = localStorage.getItem('token');
-                      if (!token) return;
-                      try {
-                        await clientServer.post('/update_profile_data', {
-                          token, bio: '', currentPost: '', phone, location, github, pastWork, education, skills, projects, certifications,
-                        });
-                        setHeadline('');
-                        dispatch(getAboutUser({ token }));
-                      } catch (err) {
-                        alert('Error clearing bio');
-                      }
-                    }}
-                    title="Remove Bio"
-                  >
-                    ×
-                  </button>
-                  <div className={styles.cardSubtitle} style={{ marginTop: '0.4rem', whiteSpace: 'pre-line', lineHeight: '1.5', color: '#374151' }}>
-                    {headline}
-                  </div>
-                </div>
+          {isLongText && (
+            <button
+              type="button"
+              onClick={() => setIsExpanded(!isExpanded)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#6b7280',
+                fontWeight: '600',
+                cursor: 'pointer',
+                padding: '4px 0 0 0',
+                fontSize: '0.85rem',
+                marginTop: '4px'
+              }}
+            >
+              {isExpanded ? '...less' : '...more'}
+            </button>
+          )}
+        </div>
+      );
+    })()}
+  </div>
+
+  {!aboutBio && (
+    <button type="button" className={styles.addBtn} onClick={() => { setAboutFormText(''); setIsAddAboutOpen(true); }}>
+      + Add Bio
+    </button>
+  )}
+</div>   
+  {/* --- PROJECTS SECTION --- */}
+<div className={styles.sectionBlock}>
+  <h3>Projects</h3>
+  <div className={styles.cardRow}>
+    {projects && projects.map((proj, idx) => {
+      let rawDesc = proj.description || "";
+      let descriptionList = [];
+
+      if (Array.isArray(rawDesc)) {
+        descriptionList = rawDesc.flatMap(item => 
+          typeof item === 'string' ? item.split(/(?:\r?\n)+|\.\s+/) : [item]
+        );
+      } else if (typeof rawDesc === 'string') {
+        descriptionList = rawDesc.split(/(?:\r?\n)+|\.\s+/);
+      }
+
+      descriptionList = descriptionList.map(s => (s != null ? String(s).trim() : '')).filter(Boolean);
+
+      // Truncation logic: show first 2 points unless expanded
+      const isProjectExpanded = expandedProjects[idx] || false;
+      const hasManyPoints = descriptionList.length > 2;
+      const visiblePoints = isProjectExpanded || !hasManyPoints ? descriptionList : descriptionList.slice(0, 2);
+
+      return (
+        <div key={idx} className={styles.itemCard} style={{ position: 'relative', paddingRight: '2rem' }}>
+          <button type="button" className={styles.deleteBtn} onClick={() => handleDeleteProject(idx)} title="Remove Project">×</button>
+          
+          <h4 className={styles.cardTitle} style={{ fontWeight: '600', fontSize: '1rem', color: '#1f2937' }}>
+            {proj.title}
+          </h4>
+
+          {proj.techStack && (
+            <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: '2px 0 6px 0' }}>
+              <strong>Tech Stack:</strong> {proj.techStack}
+            </p>
+          )}
+
+          {descriptionList.length > 0 ? (
+            <div>
+              <ul style={{ paddingLeft: '1.2rem', margin: '4px 0', fontSize: '0.9rem', color: '#374151', listStyleType: 'disc' }}>
+                {visiblePoints.map((point, i) => {
+                  const cleaned = String(point).replace(/\.$/, '');
+                  return cleaned ? (
+                    <li key={i} style={{ marginBottom: '4px', lineHeight: '1.4', display: 'list-item' }}>
+                      {cleaned}.
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+
+              {hasManyPoints && (
+                <button
+                  type="button"
+                  onClick={() => setExpandedProjects(prev => ({ ...prev, [idx]: !isProjectExpanded }))}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#0a66c2',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: 0,
+                    marginTop: '2px',
+                    fontSize: '0.85rem'
+                  }}
+                >
+                  {isProjectExpanded ? '...less' : '...more'}
+                </button>
               )}
             </div>
-            {!headline && (
-              <button type="button" className={styles.addBtn} onClick={() => { setAboutFormText(''); setIsAddAboutOpen(true); }}>
-                + Add Bio
-              </button>
-            )}
-          </div>
+          ) : (
+            <p style={{ margin: '6px 0', fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
+              {proj.description || ''}
+            </p>
+          )}
 
-          {/* --- PROJECTS SECTION --- */}
-          <div className={styles.sectionBlock}>
-            <h3>Projects</h3>
-            <div className={styles.cardRow}>
-              {projects && projects.map((proj, idx) => {
-                let rawDesc = proj.description || "";
-                let descriptionList = [];
-
-                if (Array.isArray(rawDesc)) {
-                  descriptionList = rawDesc.flatMap(item => 
-                    typeof item === 'string' ? item.split(/(?:\r?\n)+|\.\s+/) : [item]
-                  );
-                } else if (typeof rawDesc === 'string') {
-                  descriptionList = rawDesc.split(/(?:\r?\n)+|\.\s+/);
-                }
-
-                descriptionList = descriptionList.map(s => s.trim()).filter(Boolean);
-
-                return (
-                  <div key={idx} className={styles.itemCard} style={{ position: 'relative', paddingRight: '2rem' }}>
-                    <button type="button" className={styles.deleteBtn} onClick={() => handleDeleteProject(idx)} title="Remove Project">×</button>
-                    
-                    <h4 className={styles.cardTitle} style={{ fontWeight: '600', fontSize: '1rem', color: '#1f2937' }}>
-                      {proj.title}
-                    </h4>
-
-                    {proj.techStack && (
-                      <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: '2px 0 6px 0' }}>
-                        <strong>Tech Stack:</strong> {proj.techStack}
-                      </p>
-                    )}
-
-                    <ul style={{ paddingLeft: '1.2rem', margin: '4px 0', fontSize: '0.9rem', color: '#374151', listStyleType: 'disc' }}>
-                      {descriptionList.map((point, i) => {
-                        const cleaned = point.replace(/\.$/, '');
-                        return cleaned ? (
-                          <li key={i} style={{ marginBottom: '4px', lineHeight: '1.4', display: 'list-item' }}>
-                            {cleaned}.
-                          </li>
-                        ) : null;
-                      })}
-                    </ul>
-
-                    {proj.link && (
-                      <a href={proj.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: '#0a66c2', textDecoration: 'none', display: 'inline-block', marginTop: '4px' }}>
-                        View Project ↗
-                      </a>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <button type="button" className={styles.addBtn} onClick={() => { setProjectForm({ title: '', techStack: '', description: '', link: '' }); setIsAddProjectOpen(true); }}>
-              + Add Project
-            </button>
-          </div>
+          {proj.link && (
+            <a href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: '#0a66c2', textDecoration: 'none', display: 'inline-block', marginTop: '4px' }}>
+              View Project ↗
+            </a>
+          )}
+        </div>
+      );
+    })}
+  </div>
+  <button type="button" className={styles.addBtn} onClick={() => { setProjectForm({ title: '', techStack: '', description: '', link: '' }); setIsAddProjectOpen(true); }}>
+    + Add Project
+  </button>
+</div>
 
           {/* --- EXPERIENCE SECTION --- */}
           <div className={styles.sectionBlock}>
@@ -994,59 +1046,66 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
-          {/* --- MODALS --- */}
-          {isEditIntroOpen && (
-            <div className={styles.modalOverlay} onClick={() => setIsEditIntroOpen(false)}>
-              <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-                <h3>Edit Profile & Resume Info</h3>
-                <form onSubmit={handleSaveIntro}>
-                  <div className={styles.formGroup}>
-                    <label>Name</label>
-                    <input type="text" className={styles.modalInput} value={editFormData.name} onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })} />
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label>Headline / Bio</label>
-                    <input type="text" className={styles.modalInput} value={editFormData.headline} onChange={(e) => setEditFormData({ ...editFormData, headline: e.target.value })} />
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label>Phone Number</label>
-                    <input type="text" className={styles.modalInput} value={editFormData.phone} onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })} />
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label>Location</label>
-                    <input type="text" className={styles.modalInput} value={editFormData.location} onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })} />
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label>GitHub URL</label>
-                    <input type="text" className={styles.modalInput} value={editFormData.github} onChange={(e) => setEditFormData({ ...editFormData, github: e.target.value })} />
-                  </div>
-                  <div className={styles.modalActions}>
-                    <button type="button" className={styles.cancelBtn} onClick={() => setIsEditIntroOpen(false)}>Cancel</button>
-                    <button type="submit" className={styles.saveBtn}>Save</button>
-                  </div>
-                </form>
+    {/* --- EDIT INTRO MODAL --- */}
+      {isEditIntroOpen && (
+        <div className={styles.modalOverlay} onClick={() => setIsEditIntroOpen(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <h3>Edit Profile & Resume Info</h3>
+            <form onSubmit={handleSaveIntro}>
+              <div className={styles.formGroup}>
+                <label>Name</label>
+                <input type="text" className={styles.modalInput} value={editFormData.name} onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })} />
               </div>
-            </div>
-          )}
-
-          {isAddAboutOpen && (
-            <div className={styles.modalOverlay} onClick={() => setIsAddAboutOpen(false)}>
-              <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-                <h3>Add / Edit Bio</h3>
-                <form onSubmit={handleAddAbout}>
-                  <div className={styles.formGroup}>
-                    <label>About / Bio</label>
-                    <textarea className={styles.modalInput} rows="4" value={aboutFormText} onChange={(e) => setAboutFormText(e.target.value)} />
-                  </div>
-                  <div className={styles.modalActions}>
-                    <button type="button" className={styles.cancelBtn} onClick={() => setIsAddAboutOpen(false)}>Cancel</button>
-                    <button type="submit" className={styles.saveBtn}>Save</button>
-                  </div>
-                </form>
+              <div className={styles.formGroup}>
+                <label>Headline</label>
+                <input type="text" className={styles.modalInput} value={editFormData.headline} onChange={(e) => setEditFormData({ ...editFormData, headline: e.target.value })} />
               </div>
-            </div>
-          )}
+              <div className={styles.formGroup}>
+                <label>Phone Number</label>
+                <input type="text" className={styles.modalInput} value={editFormData.phone} onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })} />
+              </div>
+              <div className={styles.formGroup}>
+                <label>Location</label>
+                <input type="text" className={styles.modalInput} value={editFormData.location} onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })} />
+              </div>
+              <div className={styles.formGroup}>
+                <label>GitHub URL</label>
+                <input type="text" className={styles.modalInput} value={editFormData.github} onChange={(e) => setEditFormData({ ...editFormData, github: e.target.value })} />
+              </div>
+              <div className={styles.modalActions}>
+                <button type="button" className={styles.cancelBtn} onClick={() => setIsEditIntroOpen(false)}>Cancel</button>
+                <button type="submit" className={styles.saveBtn}>Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
+      {/* --- DEDICATED ABOUT MODAL --- */}
+      {isAddAboutOpen && (
+        <div className={styles.modalOverlay} onClick={() => setIsAddAboutOpen(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <h3>Edit About</h3>
+            <form onSubmit={handleAddAbout}>
+              <div className={styles.formGroup}>
+                <label>About</label>
+                <textarea 
+                  rows={6}
+                  className={styles.modalInput}
+                  value={aboutFormText} 
+                  onChange={(e) => setAboutFormText(e.target.value)}
+                  placeholder="Write a comprehensive paragraph about your background..."
+                />
+              </div>
+              <div className={styles.modalActions}>
+                <button type="button" className={styles.cancelBtn} onClick={() => setIsAddAboutOpen(false)}>Cancel</button>
+                <button type="submit" className={styles.saveBtn}>Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+        
           {isAddWorkOpen && (
             <div className={styles.modalOverlay} onClick={() => setIsAddWorkOpen(false)}>
               <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>

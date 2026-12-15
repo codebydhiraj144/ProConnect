@@ -104,15 +104,15 @@ export const getAllComments = createAsyncThunk(
   }
 );
 
-// ✅ Add this exported thunk:
 export const postComment = createAsyncThunk(
   "post/postComment",
-  async ({ post_id, commentBody }, thunkAPI) => {
+  async ({ post_id, commentBody, parentCommentId = null }, thunkAPI) => {
     try {
       const response = await clientServer.post("/comment", {
         token: localStorage.getItem("token"),
         post_id,
         commentBody,
+        ...(parentCommentId ? { parentCommentId } : {}),
       });
       return response.data;
     } catch (e) {

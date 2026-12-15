@@ -12,6 +12,7 @@
   width: 100%;
   height: 200px;
   border-radius: 16px;
+  overflow: visible;
   background: linear-gradient(135deg, #f472b6, #fb923c, #38bdf8);
 }
 
@@ -20,7 +21,24 @@
   height: 100%;
   border-radius: 16px;
   object-fit: cover;
+  object-position: center;
   display: block;
+}
+
+@media screen and (max-width: 768px) {
+  .bannerContainer {
+    height: 120px !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    border-radius: 10px !important;
+  }
+
+  .bannerImg {
+    height: 100% !important;
+    max-height: 120px !important;
+    aspect-ratio: auto !important;
+    border-radius: 10px !important;
+  }
 }
 
 .avatarWrapper {

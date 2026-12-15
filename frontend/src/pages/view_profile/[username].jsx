@@ -28,7 +28,8 @@ export default function ViewProfile() {
   const [connectStatus, setConnectStatus] = useState('Connect');
   const [isSending, setIsSending] = useState(false);
   const [commentText, setCommentText] = useState('');
-
+const [isExpanded, setIsExpanded] = useState(false);
+const [expandedProjects, setExpandedProjects] = useState({});
   // Currently logged-in user details
   const loggedInUser = authState.user?.profile || authState.user || authState.profile;
   const currentLoggedInId = loggedInUser?.userId?._id || loggedInUser?._id || loggedInUser?.userId;
@@ -251,11 +252,29 @@ export default function ViewProfile() {
               </div>
 
             {/* Profile Body */}
-              <div className={styles.profileBody} style={{ marginTop: '50px', background: '#fff', borderRadius: '12px', padding: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-                <div className={styles.headerRow} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+      <div 
+  className={styles.profileBody} 
+  style={{ 
+    marginTop: '-24px',          /* Pulls the white card up to overlap the avatar */
+    position: 'relative', 
+    background: '#fff', 
+    borderRadius: '12px', 
+    padding: '24px', 
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)' 
+  }}
+>
+    <div className={styles.headerRow} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
                   <div>
-                    <h2 className={styles.name} style={{ margin: 0, fontSize: '1.75rem', fontWeight: 'bold', color: '#1f2937' }}>{user?.name || 'Member'}</h2>
-                    <p className={styles.handle} style={{ margin: '2px 0 0 0', color: '#6b7280', fontSize: '0.95rem' }}>@{user?.username || 'username'}</p>
+                    <h2 className={styles.name} style={{ margin: 0, fontSize: '1.75rem', fontWeight: 'bold', color: '#1f2937' }}>
+                      {user?.name || 'Member'}
+                    </h2>
+
+                    {/* Professional Headline (LinkedIn Style) */}
+                    {(userProfile?.currentPost || userProfile?.headline || user?.currentPost || user?.headline) && (
+                      <p style={{ fontSize: '0.95rem', color: '#4b5563', margin: '4px 0 0 0', fontWeight: '500' }}>
+                        {userProfile?.currentPost || userProfile?.headline || user?.currentPost || user?.headline}
+                      </p>
+                    )}
                   </div>
 
                   <div className={styles.btnGroup} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -273,24 +292,73 @@ export default function ViewProfile() {
                       {isSending ? 'Sending...' : connectStatus}
                     </button>
 
+                    {connectStatus === 'Connected' && targetUserId && (
+                      <button
+                        type="button"
+                        onClick={() => router.push(`/messages?userId=${targetUserId}`)}
+                        style={{
+                          background: '#ffffff',
+                          color: '#0a66c2',
+                          border: '1px solid #0a66c2',
+                          padding: '8px 16px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Message
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={handleDownloadResume}
                       className={styles.resumeBtn}
                       style={{ background: '#0a66c2', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 500 }}
                     >
-                      Download ATS Resume
+                      Download Resume
                     </button>
                   </div>
                 </div>
 
-                {/* About Section */}
-                <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '1.2rem', color: '#1f2937' }}>About</h3>
-                  <p style={{ margin: 0, color: '#4b5563', lineHeight: '1.6', fontSize: '0.95rem' }}>{bioText || 'No bio provided yet.'}</p>
-                </div>
+       {/* About Section */}
+<div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+  <h3 style={{ margin: '0 0 10px 0', fontSize: '1.2rem', color: '#1f2937' }}>About</h3>
+  
+  {(() => {
+    const bioString = bioText || 'No bio provided yet.';
+    const isLongBio = bioString.length > 220;
+    const displayedText = isExpanded || !isLongBio 
+      ? bioString 
+      : `${bioString.substring(0, 220)}...`;
 
-                {/* Experience Section */}
+    return (
+      <div>
+        <p style={{ margin: 0, color: '#4b5563', lineHeight: '1.6', fontSize: '0.95rem', whiteSpace: 'pre-line' }}>
+          {displayedText}
+        </p>
+        {isLongBio && (
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#0a66c2',
+              fontWeight: 600,
+              cursor: 'pointer',
+              padding: 0,
+              marginTop: '6px',
+              fontSize: '0.9rem'
+            }}
+          >
+            {isExpanded ? '...less' : '...more'}
+          </button>
+        )}
+      </div>
+    );
+  })()}
+</div>                {/* Experience Section */}
                 {userProfile?.pastWork && userProfile.pastWork.length > 0 && (
                   <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
                     <h3 style={{ margin: '0 0 12px 0', fontSize: '1.2rem', color: '#1f2937' }}>Experience</h3>
@@ -337,66 +405,92 @@ export default function ViewProfile() {
                   </div>
                 )}
 
-                {/* Projects Section */}
-                {userProfile?.projects && userProfile.projects.length > 0 && (
-                  <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
-                    <h3 style={{ margin: '0 0 12px 0', fontSize: '1.2rem', color: '#1f2937' }}>Projects</h3>
-                    {userProfile.projects.map((proj, idx) => {
-                      let rawDesc = proj.description || "";
-                      let descList = [];
+               {/* Projects Section */}
+{userProfile?.projects && userProfile.projects.length > 0 && (
+  <div className={styles.section} style={{ marginTop: '24px', borderTop: '1px solid #e5e7eb', paddingTop: '20px' }}>
+    <h3 style={{ margin: '0 0 12px 0', fontSize: '1.2rem', color: '#1f2937' }}>Projects</h3>
+    {userProfile.projects.map((proj, idx) => {
+      let rawDesc = proj.description || "";
+      let descList = [];
 
-                      if (Array.isArray(rawDesc)) {
-                        descList = rawDesc.flatMap(item => 
-                          typeof item === 'string' ? item.split(/(?:\r?\n)+|\.\s+/) : [item]
-                        );
-                      } else if (typeof rawDesc === 'string') {
-                        descList = rawDesc.split(/(?:\r?\n)+|\.\s+/);
-                      }
+      if (Array.isArray(rawDesc)) {
+        descList = rawDesc.flatMap(item => 
+          typeof item === 'string' ? item.split(/(?:\r?\n)+|\.\s+/) : [item]
+        );
+      } else if (typeof rawDesc === 'string') {
+        descList = rawDesc.split(/(?:\r?\n)+|\.\s+/);
+      }
 
-                      descList = descList.map(s => (s != null ? String(s).trim() : '')).filter(Boolean);
+      descList = descList.map(s => (s != null ? String(s).trim() : '')).filter(Boolean);
 
-                      return (
-                        <div key={idx} className={styles.singleCard} style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '16px', marginBottom: '16px', background: '#fff' }}>
-                          <strong style={{ fontSize: '1.05rem', color: '#1f2937', display: 'block', marginBottom: '4px' }}>{proj.title}</strong>
-                          
-                          {proj.techStack && (
-                            <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: '0 0 8px 0' }}>
-                              <strong style={{ color: '#1f2937' }}>Tech Stack:</strong> {proj.techStack}
-                            </p>
-                          )}
+      // Truncation logic: show first 2 points unless expanded
+      const isProjectExpanded = expandedProjects[idx] || false;
+      const hasManyPoints = descList.length > 2;
+      const visiblePoints = isProjectExpanded || !hasManyPoints ? descList : descList.slice(0, 2);
 
-                          {descList.length > 0 ? (
-                            <ul style={{ margin: '6px 0 10px 20px', padding: 0, fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
-                              {descList.map((point, pIdx) => {
-                                const cleaned = String(point).replace(/\.$/, '');
-                                return (
-                                  <li key={pIdx} style={{ marginBottom: '4px' }}>
-                                    {cleaned}.
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          ) : (
-                            <p style={{ margin: '6px 0', fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
-                              {proj.description || ''}
-                            </p>
-                          )}
+      return (
+        <div key={idx} className={styles.singleCard} style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '16px', marginBottom: '16px', background: '#fff' }}>
+          <strong style={{ fontSize: '1.05rem', color: '#1f2937', display: 'block', marginBottom: '4px' }}>{proj.title}</strong>
+          
+          {proj.techStack && (
+            <p style={{ fontSize: '0.85rem', color: '#4b5563', margin: '0 0 8px 0' }}>
+              <strong style={{ color: '#1f2937' }}>Tech Stack:</strong> {proj.techStack}
+            </p>
+          )}
 
-                          {proj.link && (
-                            <a
-                              href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              style={{ fontSize: '0.85rem', color: '#0a66c2', textDecoration: 'none', fontWeight: 600, display: 'inline-block', marginTop: '4px' }}
-                            >
-                              View Project ↗
-                            </a>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+          {descList.length > 0 ? (
+            <div>
+              <ul style={{ margin: '6px 0 6px 20px', padding: 0, fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
+                {visiblePoints.map((point, pIdx) => {
+                  const cleaned = String(point).replace(/\.$/, '');
+                  return (
+                    <li key={pIdx} style={{ marginBottom: '4px' }}>
+                      {cleaned}.
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {hasManyPoints && (
+                <button
+                  type="button"
+                  onClick={() => setExpandedProjects(prev => ({ ...prev, [idx]: !isProjectExpanded }))}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#0a66c2',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    padding: 0,
+                    marginTop: '2px',
+                    fontSize: '0.85rem'
+                  }}
+                >
+                  {isProjectExpanded ? '...less' : '...more'}
+                </button>
+              )}
+            </div>
+          ) : (
+            <p style={{ margin: '6px 0', fontSize: '0.9rem', color: '#374151', lineHeight: '1.5' }}>
+              {proj.description || ''}
+            </p>
+          )}
+
+          {proj.link && (
+            <a
+              href={proj.link.startsWith('http') ? proj.link : `https://${proj.link}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{ fontSize: '0.85rem', color: '#0a66c2', textDecoration: 'none', fontWeight: 600, display: 'inline-block', marginTop: '6px' }}
+            >
+              View Project ↗
+            </a>
+          )}
+        </div>
+      );
+    })}
+  </div>
+)}
 
                 {/* Skills Section */}
                 {userProfile?.skills && userProfile.skills.length > 0 && (
@@ -569,7 +663,7 @@ export default function ViewProfile() {
                   </div>
                 </div>
 
-                <button
+              <button
                   type="button"
                   onClick={() => router.back()}
                   className={styles.backBtn}
@@ -583,17 +677,18 @@ export default function ViewProfile() {
 
           {/* Comments Modal Overlay */}
           {postsState.postId !== '' && (
-            <div 
-              onClick={() => dispatch(resetpostId())} 
+            <div
+              onClick={() => dispatch(resetpostId())}
               className={styles.commentsContainer}
             >
-              <div 
-                onClick={(e) => e.stopPropagation()} 
+              <div
+                onClick={(e) => e.stopPropagation()}
                 className={styles.allCommentsContainer}
               >
                 <div className={styles.commentsHeader}>
                   <h3>Comments</h3>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => dispatch(resetpostId())}
                     className={styles.closeCommentBtn}
                   >
@@ -612,7 +707,8 @@ export default function ViewProfile() {
                     }}
                     className={styles.commentInputField}
                   />
-                  <button 
+                  <button
+                    type="button"
                     onClick={handleAddComment}
                     className={styles.commentSubmitBtn}
                   >
@@ -635,10 +731,16 @@ export default function ViewProfile() {
                         />
                         <div className={styles.commentContentBubble}>
                           <div className={styles.commentUserInfo}>
-                            <span className={styles.commentUserName}>{comm.userId?.name || 'User'}</span>
-                            <span className={styles.commentUserHandle}>@{comm.userId?.username?.trim()}</span>
+                            <span className={styles.commentUserName}>
+                              {comm.userId?.name || 'User'}
+                            </span>
+                            <span className={styles.commentUserHandle}>
+                              @{comm.userId?.username?.trim()}
+                            </span>
                           </div>
-                          <p className={styles.commentBodyText}>{comm.comment || comm.body}</p>
+                          <p className={styles.commentBodyText}>
+                            {comm.comment || comm.body}
+                          </p>
                         </div>
                       </div>
                     ))

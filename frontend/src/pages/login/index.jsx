@@ -15,17 +15,41 @@ function LoginComponent() {
 
   const dispatch = useDispatch()
 
+  const [role, setRole] = useState("student") // "student" | "recruiter"
+  const [companyName, setCompanyName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [username, setUsername] = useState("")
   const [name, setName] = useState("")
 
+  const getUserRole = () => {
+    const reduxRole =
+      authState?.user?.role ||
+      authState?.user?.userId?.role ||
+      authState?.role
+
+    if (reduxRole) return reduxRole
+
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user") || "null")
+      if (savedUser?.role) return savedUser.role
+    } catch (_) {}
+
+    return localStorage.getItem("role") || "student"
+  }
+
   // Auto-redirect if logged in or token exists in localStorage
   useEffect(() => {
-    if (authState?.loggedIn || localStorage.getItem("token")) {
-      router.push("/dashboard")
+    const token = localStorage.getItem("token")
+    if (authState?.loggedIn || token) {
+      const activeRole = getUserRole()
+      if (activeRole === "recruiter") {
+        router.push("/recruiter/dashboard")
+      } else {
+        router.push("/dashboard")
+      }
     }
-  }, [authState?.loggedIn, router])
+  }, [authState?.loggedIn, authState?.user, router])
 
   // Clear messages when switching between Sign In and Sign Up
   useEffect(() => {
@@ -38,8 +62,21 @@ function LoginComponent() {
       setErrorMessage("All fields are required")
       return
     }
+    if (role === "recruiter" && !companyName.trim()) {
+      setErrorMessage("Company name is required for recruiters")
+      return
+    }
     setErrorMessage("")
-    dispatch(registerUser({ name, username, email, password }))
+    dispatch(
+      registerUser({
+        name,
+        username,
+        email,
+        password,
+        role,
+        companyName: role === "recruiter" ? companyName.trim() : "",
+      })
+    )
   }
 
   const handleLogin = () => {
@@ -65,28 +102,79 @@ function LoginComponent() {
 
             <div className={styles.inputContainers}>
               {!isLoginMethod && (
-                <div className={styles.inputRow}>
-                  <input 
-                    value={username} 
-                    onChange={(e) => {
-                      setUsername(e.target.value)
-                      if (errorMessage) setErrorMessage("")
-                    }} 
-                    className={styles.inputField} 
-                    type="text" 
-                    placeholder="Username" 
-                  />
-                  <input 
-                    value={name} 
-                    onChange={(e) => {
-                      setName(e.target.value)
-                      if (errorMessage) setErrorMessage("")
-                    }} 
-                    className={styles.inputField} 
-                    type="text" 
-                    placeholder="Name" 
-                  />
-                </div>
+                <>
+                  {/* Role Switcher: Student vs Recruiter */}
+                  <div style={{ display: "flex", gap: "10px", marginBottom: "4px" }}>
+                    <button
+                      type="button"
+                      onClick={() => setRole("student")}
+                      style={{
+                        flex: 1,
+                        padding: "8px 12px",
+                        borderRadius: "8px",
+                        border: role === "student" ? "2px solid #0a66c2" : "1px solid #ccc",
+                        background: role === "student" ? "#eef6ff" : "#fff",
+                        color: role === "student" ? "#0a66c2" : "#333",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Student / Fresher
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRole("recruiter")}
+                      style={{
+                        flex: 1,
+                        padding: "8px 12px",
+                        borderRadius: "8px",
+                        border: role === "recruiter" ? "2px solid #0a66c2" : "1px solid #ccc",
+                        background: role === "recruiter" ? "#eef6ff" : "#fff",
+                        color: role === "recruiter" ? "#0a66c2" : "#333",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      Recruiter
+                    </button>
+                  </div>
+
+                  <div className={styles.inputRow}>
+                    <input 
+                      value={username} 
+                      onChange={(e) => {
+                        setUsername(e.target.value)
+                        if (errorMessage) setErrorMessage("")
+                      }} 
+                      className={styles.inputField} 
+                      type="text" 
+                      placeholder="Username" 
+                    />
+                    <input 
+                      value={name} 
+                      onChange={(e) => {
+                        setName(e.target.value)
+                        if (errorMessage) setErrorMessage("")
+                      }} 
+                      className={styles.inputField} 
+                      type="text" 
+                      placeholder="Name" 
+                    />
+                  </div>
+
+                  {role === "recruiter" && (
+                    <input
+                      value={companyName}
+                      onChange={(e) => {
+                        setCompanyName(e.target.value)
+                        if (errorMessage) setErrorMessage("")
+                      }}
+                      className={styles.inputField}
+                      type="text"
+                      placeholder="Company Name"
+                    />
+                  )}
+                </>
               )}
 
               <input 
@@ -148,4 +236,4 @@ function LoginComponent() {
   )
 }
 
-export default LoginComponent;
+export default LoginComponent

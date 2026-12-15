@@ -112,16 +112,19 @@ const profileSchema = new mongoose.Schema({
         type: [String],
         default: []
     },
-    projects: {
+   projects: {
         type: [projectSchema],
         default: []
     },
     certifications: {
         type: [certificationSchema],
         default: []
+    },
+    connections: {
+        type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+        default: []
     }
 }, { timestamps: true });
-
 const Profile = mongoose.model("Profile", profileSchema);
 
 export default Profile;
